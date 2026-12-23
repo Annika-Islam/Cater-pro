@@ -1,49 +1,70 @@
-## Keyless Demo Mode (Default)
+# CaterPro — Server Application
 
-The deployed website uses a browser-local demo data store. The Express service runs in demo health mode by default, and its `/` and `/api/health` endpoints report status without connecting to MongoDB. The website's customer, manager and admin workflows are simulated by the frontend demo API. No database or external service credentials are required.
+Express backend source for the CaterPro Catering Service Management Platform.
 
-Set `DEMO_MODE=false` only when intentionally switching to the optional real API configuration. Real mode then requires the credentials documented in `.env.example`.
+## Live Links
 
----
+- **Server root:** https://caterpro-server-lilac.vercel.app
+- **Health endpoint:** https://caterpro-server-lilac.vercel.app/api/health
+- **Server source folder:** https://github.com/Annika-Islam/Cater-pro/tree/main/caterpro-server
+- **Client website:** https://caterpro-as.vercel.app
 
-# CaterPro – Catering Service Management Platform (Server)
+## Current Deployment Mode
 
-Backend REST API for **CaterPro**, an online catering service management platform connecting customers with verified catering businesses under a **Pay-After-Service-Completion** workflow.
+The deployed Express service runs with `DEMO_MODE=true`.
 
-## Live URL
-- **API Live URL:** `https://your-caterpro-server.vercel.app`
-- **Client Live URL:** `https://your-caterpro-client.vercel.app`
+- `GET /` reports server status and the active mode.
+- `GET /api/health` reports health and mode.
+- Other API requests return HTTP 501 while Demo Mode is enabled.
+- The public website uses its own browser-local demo adapter for account, package, booking, dashboard and simulated payment workflows. Those workflows are not persisted through this Express deployment.
 
-## Key Features
-- **Better Auth + MongoDB Adapter + JWT Plugin:** Email/password & Google OAuth authentication with cryptographic JWT verification via `jose` (JWKS) and strict Role-Based Access Control (`admin`, `manager`, `customer`).
-- **Backend Search, Filtering, Sorting & Pagination (Challenge 1):** `/api/packages` performs regex search, category filtering, price range filtering, price sorting, and pagination directly in MongoDB.
-- **Pay-After-Service-Completion Stripe Gateway:** Server-authoritative total calculation (`pricePerPerson * guestCount`), strictly gated behind `completed` event status, server-side verification, unique transaction IDs, and duplicate-payment database protection.
-- **MongoDB Aggregation Analytics (Challenge 3):** Dedicated `/api/analytics/*` endpoints powered by MongoDB `$facet`, `$group`, and `$lookup` pipelines for Customer, Manager, and Admin dashboards.
-- **CaterPro AI Assistant (Gemini API):** Grounded conversational endpoint (`/api/ai/chat`) injecting live MongoDB packages so recommendations never hallucinate prices or availability.
-- **4-Stage Event Lifecycle:** `Confirmed -> Preparation -> In Progress -> Completed` with audit status history and soft-delete package protection.
+This behavior is intentional for the requested keyless demo. It means the live server is currently a health/status service, not an active database-backed REST API.
 
-## NPM Packages Used
-- `express` – HTTP server and routing
-- `mongodb` – Official MongoDB driver & aggregation pipelines
-- `better-auth` – Authentication, Google OAuth, MongoDB adapter, JWT plugin
-- `jose` – Cryptographic JWT & JWKS verification
-- `stripe` – Online checkout & server-side payment verification
-- `@google/generative-ai` – Gemini API integration for CaterPro Assistant
-- `cors` – Cross-origin resource sharing with credentials
-- `nodemailer` – Automated email notifications (booking, confirmation, completion, payment)
-- `dotenv` – Environment variable management
+## Optional Real-Service Source
 
-## Quick Setup
+The repository also contains Express route modules for the optional real-service configuration, including:
+
+- Better Auth with MongoDB adapter and JWT plugin.
+- JWT verification and role middleware using `jose`.
+- MongoDB package search, filtering, sorting and pagination.
+- Customer, manager and admin route modules.
+- Stripe checkout and server-side payment verification.
+- MongoDB aggregation analytics.
+- Gemini-assisted package recommendations with a deterministic fallback.
+- Wishlist and notification modules.
+
+These routes are mounted only when `DEMO_MODE=false`. They require correctly configured provider credentials and a connected MongoDB database. This real-service configuration is not active or verified in the current public deployment.
+
+## NPM Packages
+
+- `express`
+- `mongodb`
+- `better-auth`
+- `jose`
+- `stripe`
+- `@google/generative-ai`
+- `cors`
+- `dotenv`
+- `nodemailer`
+
+## Run the Demo Health Service Locally
+
 ```bash
 npm install
 cp .env.example .env
-# Fill in MONGODB_URI, BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID/SECRET, STRIPE_SECRET_KEY, GEMINI_API_KEY
-npm run seed
 npm run dev
 ```
 
-## Demo Seed Accounts (Password: `Password@123`)
-- **Admin:** `admin@caterpro.com`
-- **Manager 1:** `manager1@caterpro.com`
-- **Manager 2:** `manager2@caterpro.com`
-- **Customer:** `customer@caterpro.com`
+Open http://localhost:5000/api/health. The default `DEMO_MODE=true` does not connect to MongoDB.
+
+## Optional Real-Service Environment
+
+Only when switching intentionally to the optional real API, set `DEMO_MODE=false` and configure the required environment variables in the deployment environment. Do not commit secrets to GitHub.
+
+See `.env.example` for the variable names. MongoDB, Better Auth, Google OAuth, Stripe, Gemini and SMTP credentials are not required for the current Demo Mode.
+
+## Vercel Configuration
+
+- Framework/runtime: Express / Node.js
+- Root Directory: `caterpro-server`
+- `DEMO_MODE=true`
