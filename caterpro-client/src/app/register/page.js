@@ -4,8 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
-import { clearCachedToken, apiFetch } from "@/lib/api";
+import { signUpDemo } from "@/lib/demo-api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
@@ -24,26 +23,13 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      clearCachedToken();
-      const { error } = await authClient.signUp.email({
+      signUpDemo({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
+        phone: form.phone.trim(),
         image: form.image.trim() || undefined,
       });
-
-      if (error) {
-        toast.error(error.message || "Registration failed. Email may already be in use.");
-        return;
-      }
-
-      if (form.phone.trim()) {
-        await apiFetch("/api/profile", {
-          method: "PATCH",
-          auth: true,
-          body: { phone: form.phone.trim() },
-        }).catch(() => {});
-      }
 
       await refreshProfile();
       toast.success("Account created with Customer role! Welcome to CaterPro.");
@@ -56,14 +42,7 @@ export default function RegisterPage() {
   };
 
   const handleGoogle = async () => {
-    try {
-      await authClient.signIn.social({
-        provider: "google",
-        callbackURL: window.location.origin + "/dashboard",
-      });
-    } catch {
-      toast.error("Google sign-up failed.");
-    }
+    toast.info("Google sign-up is turned off in demo mode. Create a local demo customer account instead.");
   };
 
   return (

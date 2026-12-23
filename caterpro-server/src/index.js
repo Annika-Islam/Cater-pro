@@ -18,6 +18,7 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const DEMO_MODE = process.env.DEMO_MODE !== "false";
 
 const allowedOrigins = [
   process.env.CLIENT_URL || "http://localhost:3000",
@@ -40,87 +41,95 @@ app.use(
   })
 );
 
-// Ensure DB & Better Auth are initialized for both local server and Vercel serverless cold starts
-let initPromise = null;
-async function ensureReady() {
-  if (!initPromise) {
-    initPromise = (async () => {
-      const { client, db } = await connectDB();
-      const auth = initAuth(db, client);
-      return { db, auth };
-    })();
-  }
-  return initPromise;
-}
-
-app.use(async (req, res, next) => {
-  try {
-    const { auth } = await ensureReady();
-    req.auth = auth;
-    next();
-  } catch (err) {
-    res.status(500).json({ success: false, message: "Server initialization failed.", error: err.message });
-  }
-});
-
-// Mount Better Auth handler BEFORE express.json()
-app.all("/api/auth/*", (req, res) => {
-  return toNodeHandler(req.auth)(req, res);
-});
-
-app.use(express.json({ limit: "2mb" }));
-
-// Health check
 app.get("/", (req, res) => {
   res.json({
     success: true,
     name: "CaterPro API Server",
     status: "operational",
+    mode: DEMO_MODE ? "demo" : "production",
+    message: DEMO_MODE
+      ? "CaterPro is in demo mode. The frontend uses browser-local demo data; no database or payment keys are needed."
+      : "CaterPro API is operational.",
     timestamp: new Date().toISOString(),
   });
 });
 
 app.get("/api/health", (req, res) => {
-  res.json({ success: true, status: "ok" });
-});
-
-// API Routes
-app.use("/api", publicRoutes);
-app.use("/api/profile", profileRoutes);
-app.use("/api", customerRoutes);
-app.use("/api/manager", managerRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/payments", paymentRoutes);
-app.use("/api/analytics", analyticsRoutes);
-app.use("/api/ai", aiRoutes);
-app.use("/api/wishlist", wishlistRoutes);
-app.use("/api/emails", notificationRoutes);
-
-// 404 Handler
-app.use((req, res) => {
-  res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
-});
-
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error("Unhandled Error:", err);
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || "Internal Server Error",
+  res.json({
+    success: true,
+    status: "ok",
+    mode: DEMO_MODE ? "demo" : "production",
   });
 });
 
-if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
-  ensureReady()
-    .then(() => {
-      app.listen(PORT, () => {
-        console.log(`CaterPro Server running on http://localhost:${PORT}`);
-      });
-    })
-    .catch((err) => {
-      console.error("Failed to start server:", err);
-      process.exit(1);
+if (DEMO_MODE) {
+  app.use((req, res) => {
+    res.status(501).json({
+      success: false,
+      demo: true,
+      message: "CaterPro demo mode is active. The website handles demo accounts, catalogue, bookings and simulated payments in this browser. No external API keys or database are used.",
     });
+  });
+} else {
+  // Real service mode is opt-in. The default deployment is keyless demo mode.
+  let initPromise = null;
+  async function ensureReady() {
+    if (!initPromise) {
+      initPromise = (async () => {
+        const { client, db } = await connectDB();
+        const auth = initAuth(db, client);
+        return { db, auth };
+      })();
+    }
+    return initPromise;
+  }
+
+  app.use(async (req, res, next) => {
+    try {
+      const { auth } = await ensureReady();
+      req.auth = auth;
+      next();
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        message: "Server initialization failed.",
+        error: err.message,
+      });
+    }
+  });
+
+  // Mount Better Auth handler before express.json().
+  app.all("/api/auth/*", (req, res) => toNodeHandler(req.auth)(req, res));
+  app.use(express.json({ limit: "2mb" }));
+
+  app.use("/api", publicRoutes);
+  app.use("/api/profile", profileRoutes);
+  app.use("/api", customerRoutes);
+  app.use("/api/manager", managerRoutes);
+  app.use("/api/admin", adminRoutes);
+  app.use("/api/payments", paymentRoutes);
+  app.use("/api/analytics", analyticsRoutes);
+  app.use("/api/ai", aiRoutes);
+  app.use("/api/wishlist", wishlistRoutes);
+  app.use("/api/emails", notificationRoutes);
+
+  app.use((req, res) => {
+    res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
+  });
+
+  app.use((err, req, res, next) => {
+    console.error("Unhandled Error:", err);
+    res.status(err.status || 500).json({
+      success: false,
+      message: err.message || "Internal Server Error",
+    });
+  });
+}
+
+if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`CaterPro Server running on http://localhost:${PORT} (mode: ${DEMO_MODE ? "demo" : "production"})`);
+  });
 }
 
 export default app;

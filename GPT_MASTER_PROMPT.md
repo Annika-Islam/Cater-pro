@@ -18,3 +18,8 @@
 > 4. `DEPLOYMENT_GUIDE.md` & `SUBMISSION_CHECKLIST.md` — Exact local setup, Vercel deployment, and submission instructions.
 >
 > Preserve all local `/images/*` assets, the Culinary Atelier color theme, Better Auth JWT verification, MongoDB aggregations, the Pay-After-Completion Stripe workflow (no price negotiation or advance deposits), the 4 optional features, and the new X footer logo when helping me run, customize, or deploy this project.
+
+
+## Default Keyless Demo Mode
+
+For the default deployment and presentation, keep CaterPro in demo mode. Do not ask for or add MongoDB, Stripe, Gemini, Google OAuth or SMTP credentials. Use the browser-local demo store for account roles, packages, booking progression, dashboard analytics, wishlist, notifications, reviews and simulated payments. Never make a real payment request. Real integrations are optional and should be enabled only when explicitly requested and configured.

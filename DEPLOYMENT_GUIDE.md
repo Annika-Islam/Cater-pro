@@ -1,83 +1,64 @@
-# CaterPro — Step-by-Step Local Run & Vercel Deployment Guide
+# CaterPro — Keyless Demo Mode Deployment
 
-## Part A: Gather Your 5 Free Credentials
-1. **MongoDB Atlas (`MONGODB_URI`):** Create a free M0 cluster, add a database user, and under **Network Access** click **Add IP Address -> Allow Access From Anywhere (`0.0.0.0/0`)**.
-2. **Better Auth Secret (`BETTER_AUTH_SECRET`):** Any 32+ character random string (e.g., run `openssl rand -hex 32`).
-3. **Stripe Test Secret Key (`STRIPE_SECRET_KEY`):** Stripe Dashboard -> toggle **Test mode** ON -> Developers -> API keys -> copy `sk_test_...`.
-4. **Gemini API Key (`GEMINI_API_KEY`):** Google AI Studio -> Get API Key -> Create API key.
-5. **Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`):** Google Cloud Console -> APIs & Services -> Credentials -> Create OAuth 2.0 Client ID (Web Application).
-   - Local Authorized Redirect URI: `http://localhost:5000/api/auth/callback/google`
-   - Production Authorized Redirect URI: `https://<YOUR-SERVER>.vercel.app/api/auth/callback/google`
+CaterPro is configured to run in **Demo Mode by default**. The demo website uses a browser-local sample database stored in localStorage. It does not connect to MongoDB, Better Auth, Stripe, Gemini, Google OAuth or SMTP. No API keys, payment credentials or database setup are required.
 
----
+## Demo accounts
 
-## Part B: Run Locally (3 Minutes)
+All demo accounts use the password `Password@123`.
 
-### 1. Server
-```bash
-cd caterpro-server
-npm install
-cp .env.example .env
-# Edit .env with your keys above
-npm run seed
-npm run dev
-```
-Verify: Open `http://localhost:5000/api/health` -> should show `{"success":true,"status":"ok"}`.
+| Role | Email |
+| --- | --- |
+| Admin | admin@caterpro.com |
+| Catering Manager 1 | manager1@caterpro.com |
+| Catering Manager 2 | manager2@caterpro.com |
+| Customer | customer@caterpro.com |
+| Customer 2 | customer2@caterpro.com |
 
-### 2. Client
+You can also create a new local Customer account from the Register page.
+
+## Run locally
+
+### Frontend
 ```bash
 cd caterpro-client
 npm install
 cp .env.example .env.local
-# Confirm NEXT_PUBLIC_API_URL=http://localhost:5000
 npm run dev
 ```
-Open `http://localhost:3000` in your browser!
 
----
+Open http://localhost:3000. The sample users, catalogue, bookings and demo transactions are created automatically in this browser on first visit.
 
-## Part C: Push With 14 Server & 22 Client Meaningful Commits
-Run the included scripts from the root of each repository (see `scripts/` folder):
-- **Windows PowerShell:**
-  ```powershell
-  cd caterpro-server
-  ..\scripts\auto-commit-server.ps1
-  git branch -M main
-  git remote add origin https://github.com/<YOU>/caterpro-server.git
-  git push -u origin main
-  ```
-  ```powershell
-  cd ..\caterpro-client
-  ..\scripts\auto-commit-client.ps1
-  git branch -M main
-  git remote add origin https://github.com/<YOU>/caterpro-client.git
-  git push -u origin main
-  ```
-- **Mac / Linux / Git Bash:** Use `bash ../scripts/auto-commit-server.sh` and `bash ../scripts/auto-commit-client.sh`.
+### Optional API health service
+```bash
+cd caterpro-server
+npm install
+cp .env.example .env
+npm run dev
+```
 
----
+Open http://localhost:5000/api/health. The server reports `mode: demo` and does not attempt a MongoDB connection. Website actions are simulated by the frontend demo store, not by this health-only API endpoint.
 
-## Part D: Deploy to Vercel
-1. **Deploy `caterpro-server` first:**
-   - Import `caterpro-server` repo into Vercel.
-   - Add Environment Variables:
-     - `NODE_ENV=production`
-     - `MONGODB_URI=...`
-     - `DB_NAME=caterpro`
-     - `BETTER_AUTH_SECRET=...`
-     - `BETTER_AUTH_URL=https://<YOUR-SERVER>.vercel.app`
-     - `CLIENT_URL=https://<YOUR-CLIENT>.vercel.app` (update right after step 2)
-     - `GOOGLE_CLIENT_ID=...`
-     - `GOOGLE_CLIENT_SECRET=...`
-     - `STRIPE_SECRET_KEY=sk_test_...`
-     - `STRIPE_CURRENCY=bdt`
-     - `GEMINI_API_KEY=...`
-     - `GEMINI_MODEL=gemini-2.5-flash`
-2. **Deploy `caterpro-client` second:**
-   - Import `caterpro-client` repo into Vercel (Framework Preset: Next.js).
-   - Add Environment Variable:
-     - `NEXT_PUBLIC_API_URL=https://<YOUR-SERVER>.vercel.app` (no trailing slash!)
-3. **Final Sync:**
-   - Paste your real client Vercel URL into `CLIENT_URL` on the server Vercel project and click **Redeploy**.
-   - Add `https://<YOUR-SERVER>.vercel.app/api/auth/callback/google` to Google Cloud Console OAuth Redirect URIs.
-   - Run `npm run seed` locally once pointing at your production `MONGODB_URI` so your live site has instant categories, packages, reviews, and demo accounts!
+## Deploy to Vercel
+
+This GitHub repository contains two applications in one repository:
+
+1. Frontend project
+   - Framework: Next.js
+   - Root Directory: `caterpro-client`
+   - Environment Variable: `NEXT_PUBLIC_DEMO_MODE=true`
+   - Environment Variable: `NEXT_PUBLIC_API_URL=https://<your-backend-domain>` (not used while demo mode is on; kept for optional real mode)
+
+2. Backend health project
+   - Framework: Express
+   - Root Directory: `caterpro-server`
+   - Environment Variable: `DEMO_MODE=true`
+
+The frontend is the actual demo application. Demo sign-in, package browsing, booking requests, manager approvals, event status updates, admin moderation, wishlists, reviews and simulated payment verification are stored locally in the visitor's browser. Payment never charges a card or transfers real money.
+
+## Demo data reset
+
+Demo changes are saved in the current browser. To restore the original sample users, packages and bookings, clear this site's local storage and reload the website. This resets only that browser.
+
+## Important
+
+Demo Mode is for presentation, coursework and UI/workflow testing. Browser-local data is not shared between visitors and is not a production database. To switch to real service mode later, set `NEXT_PUBLIC_DEMO_MODE=false` and `DEMO_MODE=false`, then configure the commented credentials in `.env.example`.

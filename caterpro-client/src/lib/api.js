@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient, API_BASE_URL } from "./auth-client";
+import { demoApiFetch, isDemoMode } from "./demo-api";
 
 let cachedToken = null;
 let cachedAt = 0;
@@ -13,9 +14,7 @@ export function clearCachedToken() {
 
 async function getBearerToken() {
   const now = Date.now();
-  if (cachedToken && now - cachedAt < TOKEN_TTL_MS) {
-    return cachedToken;
-  }
+  if (cachedToken && now - cachedAt < TOKEN_TTL_MS) return cachedToken;
   try {
     const res = await authClient.token();
     const token = res?.data?.token || null;
@@ -30,27 +29,25 @@ async function getBearerToken() {
 }
 
 export async function apiFetch(path, options = {}) {
+  if (isDemoMode()) {
+    return demoApiFetch(path, options);
+  }
+
   const { auth = false, method = "GET", body, headers = {} } = options;
   const finalHeaders = { ...headers };
-
   if (body !== undefined && !(body instanceof FormData)) {
     finalHeaders["Content-Type"] = "application/json";
   }
-
   if (auth) {
     const token = await getBearerToken();
-    if (token) {
-      finalHeaders["Authorization"] = `Bearer ${token}`;
-    }
+    if (token) finalHeaders["Authorization"] = `Bearer ${token}`;
   }
-
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: finalHeaders,
     credentials: "include",
     body: body !== undefined ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
   });
-
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = new Error(data.message || `Request failed with status ${res.status}`);
@@ -58,6 +55,5 @@ export async function apiFetch(path, options = {}) {
     error.data = data;
     throw error;
   }
-
   return data;
 }

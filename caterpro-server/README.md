@@ -1,3 +1,11 @@
+## Keyless Demo Mode (Default)
+
+The deployed website uses a browser-local demo data store. The Express service runs in demo health mode by default, and its `/` and `/api/health` endpoints report status without connecting to MongoDB. The website's customer, manager and admin workflows are simulated by the frontend demo API. No database or external service credentials are required.
+
+Set `DEMO_MODE=false` only when intentionally switching to the optional real API configuration. Real mode then requires the credentials documented in `.env.example`.
+
+---
+
 # CaterPro – Catering Service Management Platform (Server)
 
 Backend REST API for **CaterPro**, an online catering service management platform connecting customers with verified catering businesses under a **Pay-After-Service-Completion** workflow.

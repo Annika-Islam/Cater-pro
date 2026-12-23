@@ -31,6 +31,12 @@ export default function RootLayout({ children }) {
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <AuthProvider>
           <WishlistProvider>
+          <div
+            role="status"
+            className="bg-espresso-900 px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-white"
+          >
+            DEMO MODE · Sample data is saved in this browser · No real payments are processed
+          </div>
           <Navbar />
           <div className="flex-1">{children}</div>
           <Footer />

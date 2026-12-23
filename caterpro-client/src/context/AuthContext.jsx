@@ -1,60 +1,69 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { getDemoSession, signOutDemo } from "@/lib/demo-api";
+import { isDemoMode } from "@/lib/demo-api";
 import { authClient } from "@/lib/auth-client";
-import { apiFetch, clearCachedToken } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const { data: sessionData, isPending: sessionPending } = authClient.useSession();
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
-  const loadProfile = useCallback(async () => {
-    if (!sessionData?.user) {
-      setProfile(null);
+  const refreshProfile = useCallback(async () => {
+    if (isDemoMode()) {
+      const activeUser = getDemoSession();
+      setProfile(activeUser);
       setProfileLoading(false);
-      return;
+      return activeUser;
     }
-    setProfileLoading(true);
+
     try {
-      const res = await apiFetch("/api/profile", { auth: true });
-      setProfile(res.data);
-    } catch {
+      const session = await authClient.getSession();
+      const activeUser = session?.data?.user || null;
+      if (!activeUser) {
+        setProfile(null);
+        setProfileLoading(false);
+        return null;
+      }
       setProfile({
-        id: sessionData.user.id,
-        name: sessionData.user.name,
-        email: sessionData.user.email,
-        image: sessionData.user.image || "",
-        role: sessionData.user.role || "customer",
+        id: activeUser.id,
+        name: activeUser.name,
+        email: activeUser.email,
+        image: activeUser.image || "",
+        role: activeUser.role || "customer",
         isActive: true,
       });
-    } finally {
       setProfileLoading(false);
+      return activeUser;
+    } catch {
+      setProfile(null);
+      setProfileLoading(false);
+      return null;
     }
-  }, [sessionData?.user?.id]);
+  }, []);
 
   useEffect(() => {
-    if (!sessionPending) {
-      loadProfile();
-    }
-  }, [sessionPending, loadProfile]);
+    refreshProfile();
+  }, [refreshProfile]);
 
   const logout = async () => {
-    clearCachedToken();
+    if (isDemoMode()) {
+      signOutDemo();
+      setProfile(null);
+      return;
+    }
     await authClient.signOut();
     setProfile(null);
   };
-
-  const loading = sessionPending || (Boolean(sessionData?.user) && profileLoading);
 
   return (
     <AuthContext.Provider
       value={{
         user: profile,
-        loading,
-        refreshProfile: loadProfile,
+        loading: profileLoading,
+        refreshProfile,
         logout,
       }}
     >

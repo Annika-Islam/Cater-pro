@@ -1,3 +1,20 @@
+## Keyless Demo Mode (Default)
+
+CaterPro starts in **Demo Mode**. No MongoDB URI, Stripe key, Gemini key, Google OAuth credentials or SMTP credentials are needed. Sign-in, sample package data, customer bookings, manager workflow, admin dashboards, wishlist, AI helper and payment verification are simulated in this browser using localStorage.
+
+All demo accounts use `Password@123`:
+- Admin: `admin@caterpro.com`
+- Manager 1: `manager1@caterpro.com`
+- Manager 2: `manager2@caterpro.com`
+- Customer: `customer@caterpro.com`
+- Customer 2: `customer2@caterpro.com`
+
+Demo data is local to the current browser and is not shared between visitors or devices. Payments are simulated only; no card is charged. To restore the original sample data, clear this site's local storage and reload.
+
+`NEXT_PUBLIC_DEMO_MODE=true` is the default. Only set it to `false` when intentionally connecting a configured real backend.
+
+---
+
 # CaterPro – Catering Service Management Platform (Client)
 
 Frontend web application for **CaterPro**, built with **Next.js (App Router)**, **Tailwind CSS**, **Framer Motion**, **Recharts**, and **Better Auth (JWT)**.

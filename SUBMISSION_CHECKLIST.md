@@ -1,38 +1,36 @@
-# Assignment-10 (CAT_0015) — CaterPro Submission Kit
+# CaterPro — Demo Mode Submission Checklist
 
-## 1. Fill & Submit These 5 Items
-- **Admin Email:** `admin@caterpro.com`
-- **Admin Password:** `Password@123`
-- **Live Site Link:** `https://your-caterpro-client.vercel.app`
-- **Github Repository (Server):** `https://github.com/<your-username>/caterpro-server`
-- **Github Repository (Client):** `https://github.com/<your-username>/caterpro-client`
+## Demo accounts
 
-*(Demo accounts automatically created by `npm run seed` in `caterpro-server`:)*
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@caterpro.com` | `Password@123` |
-| **Catering Manager 1** | `manager1@caterpro.com` | `Password@123` |
-| **Catering Manager 2** | `manager2@caterpro.com` | `Password@123` |
-| **Customer** | `customer@caterpro.com` | `Password@123` |
+All sample accounts use `Password@123`.
 
----
+| Role | Email |
+| --- | --- |
+| Admin | admin@caterpro.com |
+| Manager 1 | manager1@caterpro.com |
+| Manager 2 | manager2@caterpro.com |
+| Customer | customer@caterpro.com |
+| Customer 2 | customer2@caterpro.com |
 
-## 2. Pre-Submission 100% Marks Verification Checklist
-- [ ] **Git Commits:** Server repo has **14 meaningful commits** (requirement: 12+), Client repo has **22 meaningful commits** (requirement: 20+). *(Use the included `scripts/auto-commit-*.ps1` or `.sh` scripts!)*
-- [ ] **README.md Updated:** Replaced `https://your-caterpro-...vercel.app` placeholders in BOTH `caterpro-server/README.md` and `caterpro-client/README.md` with your real Vercel URLs.
-- [ ] **Environment Security:** `.env` and `.env.local` are NOT committed to GitHub (`.gitignore` excludes them).
-- [ ] **Production Smoke Tests:**
-  - [ ] Home page loads Featured Packages & Testimonials from MongoDB (no CORS / 404 / 504 errors).
-  - [ ] Refreshing `/dashboard/customer`, `/dashboard/manager`, `/dashboard/admin` while logged in keeps you logged in (does NOT kick back to `/login`).
-  - [ ] All Catering Packages page (`/packages`) searches, filters by category & price range, sorts Low-to-High & High-to-Low, and paginates via backend API.
-  - [ ] Customer submits booking -> Manager accepts -> Manager advances `Confirmed -> Preparation -> In Progress -> Completed` -> Customer clicks **Pay Now** -> Stripe Test Card (`4242 4242 4242 4242`) -> Redirects to `/payment/success` -> Status becomes `Paid`.
-  - [ ] Floating **CaterPro AI** assistant responds with live database packages & exact budget math.
-  - [ ] Footer displays the **new X logo** (not the old Twitter bird).
+## Demo workflow checks
 
----
+- [ ] Home page displays featured sample packages, categories and reviews.
+- [ ] Package Explorer supports search, category and price filters, sorting and pagination.
+- [ ] Customer can open package details and submit a booking request.
+- [ ] Manager can accept or reject pending requests.
+- [ ] Manager can advance an event through Confirmed → Preparation → In Progress → Completed.
+- [ ] Customer can open an approved quotation PDF for eligible bookings.
+- [ ] Customer can complete the simulated Pay Now flow after an event is Completed.
+- [ ] The demo payment receipt is shown and booking status changes to Paid.
+- [ ] Customer can add/remove packages in the wishlist.
+- [ ] Admin can manage categories and packages, inspect bookings, change roles, suspend managers and review transactions.
+- [ ] Dashboard AI assistant responds using the local demo package catalogue.
+- [ ] Email notifications are displayed as demo log entries; no email is sent.
+- [ ] No MongoDB, Stripe, Gemini, Google OAuth or SMTP key is required.
+- [ ] UI identifies that it is Demo Mode and clearly states that no real payment is processed.
 
-## 3. Optional Bonus Features Included (All 4 Built!)
-- [x] **1. PDF Quotation / Approved Summary Generation:** Branded Olive + Brass Gold PDF downloadable via `jsPDF` for any approved booking (`Confirmed`, `Preparation`, `In Progress`, `Completed`).
-- [x] **2. Automated Email Notifications:** Powered by `nodemailer` (when SMTP env vars are set) + persisted in MongoDB `email_logs` and viewable via the **Emails** button in every dashboard header.
-- [x] **3. Customer Wishlist:** Heart toggle on every package card and details page + dedicated `/dashboard/customer/wishlist` page.
-- [x] **4. Manager Event Calendar:** Interactive monthly calendar at `/dashboard/manager/calendar` with color-coded event pills, quick jump, and daily schedule + status update panel.
+## Demo limitations
+
+- Sample data is saved in each visitor's browser localStorage and is not shared across browsers or devices.
+- Simulated payments do not charge cards or move money.
+- Demo login accounts and roles are for demonstration only; do not use this mode for production customer data.

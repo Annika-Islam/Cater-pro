@@ -4,8 +4,8 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn, Mail, Lock } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
-import { clearCachedToken, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import { signInDemo } from "@/lib/demo-api";
 import { useAuth } from "@/context/AuthContext";
 import { getDashboardPath } from "@/lib/format";
 import { toast } from "sonner";
@@ -22,15 +22,9 @@ function LoginForm() {
     e.preventDefault();
     setLoading(true);
     try {
-      clearCachedToken();
-      const { error } = await authClient.signIn.email({ email, password });
-      if (error) {
-        toast.error(error.message || "Invalid email or password.");
-        return;
-      }
+      const signedInUser = signInDemo(email, password);
       await refreshProfile();
-      const profileRes = await apiFetch("/api/profile", { auth: true }).catch(() => null);
-      const role = profileRes?.data?.role || "customer";
+      const role = signedInUser?.role || "customer";
       toast.success("Welcome back to CaterPro!");
       const redirect = searchParams.get("redirect");
       router.push(redirect || getDashboardPath(role));
@@ -42,14 +36,7 @@ function LoginForm() {
   };
 
   const handleGoogle = async () => {
-    try {
-      await authClient.signIn.social({
-        provider: "google",
-        callbackURL: window.location.origin + "/dashboard",
-      });
-    } catch {
-      toast.error("Google sign-in is not configured or failed.");
-    }
+    toast.info("Google sign-in is turned off in demo mode. Use one of the demo accounts below.");
   };
 
   const fillDemo = (demoEmail) => {
