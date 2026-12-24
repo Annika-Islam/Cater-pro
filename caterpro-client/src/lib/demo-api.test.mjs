@@ -1,5 +1,6 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { formatBDT, formatDate, formatGuestCount, getDashboardPath, EVENT_STAGES } from "./format.js";
 
 class MemoryStorage {
   constructor() { this.values = new Map(); }
@@ -60,4 +61,27 @@ test("public catalogue endpoint returns seeded packages and supports search", as
   assert.ok(all.data.length >= 5);
   assert.ok(wedding.data.length > 0);
   assert.ok(wedding.data.every((pkg) => pkg.name.toLowerCase().includes("wedding")));
+});
+
+
+test("currency formatting uses BDT grouping and rejects invalid values", () => {
+  assert.equal(formatBDT(1250), "1,250 BDT");
+  assert.equal(formatBDT("2500"), "2,500 BDT");
+  assert.equal(formatBDT(Number.NaN), "—");
+  assert.equal(formatBDT(null), "—");
+});
+
+test("guest count formatting handles singular, plural and invalid values", () => {
+  assert.equal(formatGuestCount(1), "1 guest");
+  assert.equal(formatGuestCount(25), "25 guests");
+  assert.equal(formatGuestCount("invalid"), "—");
+  assert.equal(formatGuestCount(-1), "—");
+});
+
+test("date, dashboard routing and event stages expose safe display values", () => {
+  assert.equal(formatDate("not-a-date"), "—");
+  assert.equal(getDashboardPath("admin"), "/dashboard/admin");
+  assert.equal(getDashboardPath("manager"), "/dashboard/manager");
+  assert.equal(getDashboardPath("unknown"), "/dashboard/customer");
+  assert.deepEqual(EVENT_STAGES.map((stage) => stage.key), ["confirmed", "preparation", "in_progress", "completed"]);
 });
