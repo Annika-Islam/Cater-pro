@@ -108,7 +108,7 @@ if (DEMO_MODE) {
   app.use((req, res) => {
     res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
   });
-}} else {
+} else {
   // Real service mode is opt-in. The default deployment is keyless demo mode.
   let initPromise = null;
   async function ensureReady() {
