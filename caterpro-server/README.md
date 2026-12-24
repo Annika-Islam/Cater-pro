@@ -38,14 +38,14 @@ These routes are mounted only when `DEMO_MODE=false`. They require correctly con
 ## NPM Packages
 
 - `express`
-- `mongodb`
+- `mongodb@7.9.1` — MongoDB Node.js driver
 - `better-auth`
 - `jose`
 - `stripe`
 - `@google/generative-ai`
 - `cors`
 - `dotenv`
-- `nodemailer`
+- `nodemailer@11.1.0`
 
 ## Run the Demo Health Service Locally
 
@@ -68,3 +68,7 @@ See `.env.example` for the variable names. MongoDB, Better Auth, Google OAuth, S
 - Framework/runtime: Express / Node.js
 - Root Directory: `caterpro-server`
 - `DEMO_MODE=true`
+
+## Security
+
+Dependencies have been updated to patched versions and the server dependency audit was clean at the time of the latest local check. Run `npm audit` after future dependency updates.
