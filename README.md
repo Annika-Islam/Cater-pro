@@ -39,9 +39,9 @@ The live deployment intentionally runs in **keyless Demo Mode**.
 - The CaterPro Assistant uses local demo recommendations; it does not call Gemini in the live demo.
 - Notifications are demo log entries; no email is sent.
 - Google sign-in is not enabled in Demo Mode.
-- The Express deployment currently serves its root and health endpoints. Other API routes return HTTP 501 while `DEMO_MODE=true`; the website's demo workflows are handled by its frontend local demo adapter.
+- The Express deployment serves its root and health endpoints plus public catalogue reads (`/api/categories`, `/api/packages`, `/api/packages/featured`, `/api/packages/:id`, and `/api/reviews/public`). Package search, category/price filtering, sorting and pagination run through Express using a fixed sample catalogue in Demo Mode. Account-specific writes, authentication, manager/admin APIs and payment endpoints still require the optional MongoDB-backed real-service configuration; the website handles its account-specific demo workflows in the browser.
 
-The source includes optional real-service code, but the deployed application has not been configured or verified for MongoDB-backed authentication, live API workflows, Stripe payments, Gemini AI, Google OAuth or SMTP email. Do not present the current demo as a production payment/database integration.
+The source includes optional real-service code, but the deployed application has not been configured or verified for MongoDB-backed authentication, persistent multi-user writes, Stripe payments, Gemini AI, Google OAuth or SMTP email. Do not present the current demo as a production payment/database integration.
 
 ## Demo Accounts
 
