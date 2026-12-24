@@ -1,6 +1,13 @@
 export function formatBDT(amount) {
-  const num = Number(amount || 0);
+  const num = amount === null || amount === undefined || amount === "" ? NaN : Number(amount);
+  if (!Number.isFinite(num)) return "—";
   return `${num.toLocaleString("en-BD")} BDT`;
+}
+
+export function formatGuestCount(value) {
+  const count = Number(value);
+  if (!Number.isInteger(count) || count < 0) return "—";
+  return `${count.toLocaleString("en-BD")} ${count === 1 ? "guest" : "guests"}`;
 }
 
 export function formatDate(dateVal) {
