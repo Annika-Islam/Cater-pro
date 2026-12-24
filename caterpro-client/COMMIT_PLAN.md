@@ -14,7 +14,7 @@ Last checked: 24 December 2026
 
 The current GitHub repository is a **single monorepo**. GitHub's commit history filtered by folder reports:
 
-- Client folder: 21 commits
+- Client folder: 22 commits
 - Server folder: 22 commits
 
 These are real GitHub commits that changed files under the respective folders. The assignment's minimums are 20 client-side commits and 12 server-side commits, so both folder-level counts are above the stated thresholds.
@@ -45,8 +45,10 @@ Demo accounts (password for all: `Password@123`):
 
 The latest code changes added protection against stale catalogue responses, validation for price ranges, accessible catalogue and navbar controls, safer package card image/wishlist semantics, and unit coverage for currency, guest-count, date and dashboard formatting.
 
-The latest CI run must be successful before treating the newest commit as fully verified:
-https://github.com/Annika-Islam/Cater-pro/actions
+The latest successful CI run for the submission documentation commit is:
+https://github.com/Annika-Islam/Cater-pro/actions/runs/51575767477
+
+Both latest Vercel production deployments are READY and use the same commit: `5f7a9c2af3dcaa3e6b0b796ebf7950020d95a95f`.
 
 ## Submission note
 
