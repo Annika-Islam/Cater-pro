@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Search, SlidersHorizontal, RotateCcw, ChevronLeft, ChevronRight, Utensils } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import PackageCard from "./PackageCard";
@@ -11,6 +11,7 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
   const [packages, setPackages] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1, limit: 9 });
   const [loading, setLoading] = useState(true);
+  const requestIdRef = useRef(0);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -35,6 +36,7 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
   }, []);
 
   const fetchPackages = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -47,12 +49,13 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
       params.set("limit", "9");
 
       const res = await apiFetch(`/api/packages?${params.toString()}`);
+      if (requestId !== requestIdRef.current) return;
       setPackages(res.data || []);
       setPagination(res.pagination || { total: 0, page: 1, totalPages: 1, limit: 9 });
     } catch {
-      setPackages([]);
+      if (requestId === requestIdRef.current) setPackages([]);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [debouncedSearch, category, minPrice, maxPrice, sort, page]);
 
