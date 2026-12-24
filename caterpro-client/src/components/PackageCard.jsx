@@ -15,7 +15,9 @@ export default function PackageCard({ pkg }) {
       <div className="relative h-52 w-full overflow-hidden bg-espresso-100">
         <img
           src={imageUrl}
-          alt={pkg.name}
+          alt={`${pkg.name} catering package`}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-espresso-900 shadow-sm backdrop-blur-sm">
@@ -28,7 +30,8 @@ export default function PackageCard({ pkg }) {
             e.stopPropagation();
             toggleWishlist(pkg._id);
           }}
-          aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+          aria-label={saved ? `Remove ${pkg.name} from wishlist` : `Save ${pkg.name} to wishlist`}
+          aria-pressed={saved}
           className={`absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full shadow-sm backdrop-blur-sm transition ${
             saved
               ? "bg-brand-600 text-white"
