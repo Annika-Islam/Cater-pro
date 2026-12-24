@@ -1,4 +1,7 @@
-# Recommended Git Commit Plan (Clears 20+ Client & 12+ Server Commits Requirement)
+# Suggested Commit Breakdown (Not the Current GitHub History)
+
+> **Important:** This document is a development plan only. The shell scripts create local commits inside the client or server folder; they do not create separate GitHub repositories or push commits. As of 24 December 2026, the project is still hosted as one monorepo and does not yet satisfy the assignment's separate-repository requirement or its minimum of 20 client-side and 12 server-side meaningful GitHub commits. Do not present this plan as completed commit history.
+
 
 ## Server Repository (`caterpro-server` — 14 commits)
 1. `chore: initialize Express server, package.json, and Vercel config` (`package.json`, `vercel.json`, `.env.example`, `.gitignore`)
