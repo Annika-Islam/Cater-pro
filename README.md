@@ -59,9 +59,9 @@ You can also register a new local Customer account.
 
 ## Tech Stack and NPM Packages
 
-**Client:** Next.js 14 App Router, React 18, Tailwind CSS, Framer Motion, Recharts, Lucide React, Sonner and jsPDF. Better Auth client dependencies are present for the optional real-service configuration; they are bypassed in the current Demo Mode.
+**Client:** Next.js 15.5.31, React 18, Tailwind CSS, Framer Motion, Recharts, Lucide React, Sonner and jsPDF 4.2.1. PostCSS is pinned to 8.5.35. Better Auth client dependencies are present for the optional real-service configuration; they are bypassed in the current Demo Mode.
 
-**Server:** Express, MongoDB driver, Better Auth, jose, Stripe, Google Generative AI SDK, CORS, dotenv and Nodemailer. These provider integrations are not active in the current Demo Mode deployment.
+**Server:** Express, MongoDB Node.js driver 7.9.1, Better Auth, jose, Stripe, Google Generative AI SDK, CORS, dotenv and Nodemailer 11.1.0. These provider integrations are not active in the current Demo Mode deployment.
 
 ## Run Locally
 
