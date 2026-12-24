@@ -28,12 +28,54 @@ async function getBearerToken() {
   }
 }
 
+function isPublicDemoRead(path, method) {
+  if (method !== "GET") return false;
+  const pathname = String(path).split("?")[0].replace(/\/+$/, "");
+  return (
+    pathname === "/api/categories" ||
+    pathname === "/api/packages" ||
+    pathname === "/api/packages/featured" ||
+    pathname.startsWith("/api/packages/") ||
+    pathname === "/api/reviews/public"
+  );
+}
+
+async function fetchDemoPublicRead(path) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "omit",
+    cache: "no-store",
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || `Request failed with status ${response.status}`);
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
 export async function apiFetch(path, options = {}) {
+  const method = String(options.method || "GET").toUpperCase();
+
   if (isDemoMode()) {
+    // In Demo Mode, public catalogue reads use the live Express API so search,
+    // category/price filtering, sorting and pagination execute server-side.
+    // Account-specific state-changing operations remain browser-local.
+    if (isPublicDemoRead(path, method)) {
+      try {
+        return await fetchDemoPublicRead(path);
+      } catch {
+        // Keep the browsing experience usable during local development/offline work.
+        return demoApiFetch(path, options);
+      }
+    }
     return demoApiFetch(path, options);
   }
 
-  const { auth = false, method = "GET", body, headers = {} } = options;
+  const { auth = false, body, headers = {} } = options;
   const finalHeaders = { ...headers };
   if (body !== undefined && !(body instanceof FormData)) {
     finalHeaders["Content-Type"] = "application/json";
