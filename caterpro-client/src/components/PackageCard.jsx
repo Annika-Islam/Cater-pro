@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Users, UtensilsCrossed, ArrowUpRight, Heart } from "lucide-react";
-import { formatBDT } from "@/lib/format";
+import { formatBDT, formatGuestCount } from "@/lib/format";
 import { useWishlist } from "@/context/WishlistContext";
 
 export default function PackageCard({ pkg }) {
@@ -53,7 +53,7 @@ export default function PackageCard({ pkg }) {
         <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium text-espresso-600">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-espresso-50 px-2.5 py-1">
             <Users className="h-3.5 w-3.5 text-brand-600" />
-            Min {pkg.minGuests} guests
+            Min {formatGuestCount(pkg.minGuests)}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-espresso-50 px-2.5 py-1">
             <UtensilsCrossed className="h-3.5 w-3.5 text-brand-600" />
