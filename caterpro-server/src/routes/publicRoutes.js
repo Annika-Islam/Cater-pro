@@ -4,6 +4,8 @@ import { toObjectId, buildUserIdFilter, normalizeUser } from "../utils/helpers.j
 
 const router = express.Router();
 
+const escapeRegex = (value = "") => String(value).replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const router = express.Router();");
+
 // GET /api/categories - Public list of catering categories
 router.get("/categories", async (req, res) => {
   try {
@@ -65,7 +67,7 @@ router.get("/packages", async (req, res) => {
     };
 
     if (search.trim()) {
-      filter.name = { $regex: search.trim(), $options: "i" };
+      filter.name = { $regex: escapeRegex(search.trim()), $options: "i" };
     }
 
     if (category && category !== "all") {
