@@ -51,6 +51,7 @@ export async function verifyJWT(req, res, next) {
       const jwks = await getJWKSResolver();
       const { payload } = await jwtVerify(token, jwks, {
         issuer: process.env.BETTER_AUTH_URL || "http://localhost:5000",
+        audience: process.env.CLIENT_URL || "http://localhost:3000",
       });
       userId = payload.sub || payload.id;
     } else {
