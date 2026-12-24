@@ -11,6 +11,7 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
   const [packages, setPackages] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1, limit: 9 });
   const [loading, setLoading] = useState(true);
+  const [filterError, setFilterError] = useState("");
   const requestIdRef = useRef(0);
 
   const [search, setSearch] = useState("");
@@ -38,6 +39,21 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
   const fetchPackages = useCallback(async () => {
     const requestId = ++requestIdRef.current;
     setLoading(true);
+    setFilterError("");
+    const min = minPrice === "" ? null : Number(minPrice);
+    const max = maxPrice === "" ? null : Number(maxPrice);
+    if ((min !== null && (!Number.isFinite(min) || min < 0)) || (max !== null && (!Number.isFinite(max) || max < 0))) {
+      setFilterError("Enter valid non-negative prices.");
+      setPackages([]);
+      setLoading(false);
+      return;
+    }
+    if (min !== null && max !== null && min > max) {
+      setFilterError("Minimum price cannot be greater than maximum price.");
+      setPackages([]);
+      setLoading(false);
+      return;
+    }
     try {
       const params = new URLSearchParams();
       if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
@@ -142,6 +158,8 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
             <option value="price_desc">Price: High to Low</option>
           </select>
         </div>
+
+        {filterError && <p className="mt-3 text-sm font-medium text-red-600" role="alert">{filterError}</p>}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-espresso-100 pt-3 text-xs text-espresso-600">
           <div className="flex items-center gap-2 font-medium">
