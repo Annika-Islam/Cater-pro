@@ -15,8 +15,9 @@ The deployed Express service runs with `DEMO_MODE=true`.
 
 - `GET /` reports server status and the active mode.
 - `GET /api/health` reports health and mode.
-- Other API requests return HTTP 501 while Demo Mode is enabled.
-- The public website uses its own browser-local demo adapter for account, package, booking, dashboard and simulated payment workflows. Those workflows are not persisted through this Express deployment.
+- Public read endpoints are available: `/api/categories`, `/api/packages`, `/api/packages/featured`, `/api/packages/:id`, and `/api/reviews/public`.
+- `/api/packages` supports `search`, `category`, `minPrice`, `maxPrice`, `sort`, `page`, and `limit` query parameters. These are processed in Express against a static sample catalogue so backend search, filtering, sorting, and pagination can be demonstrated without MongoDB.
+- Account-specific write/authentication/manager/admin/payment endpoints return HTTP 503 in Demo Mode. The public website handles those account-specific demo workflows in browser localStorage; they are not persisted through this Express deployment.
 
 This behavior is intentional for the requested keyless demo. It means the live server is currently a health/status service, not an active database-backed REST API.
 
