@@ -21,16 +21,20 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const DEMO_MODE = process.env.DEMO_MODE !== "false";
 
-const allowedOrigins = [
+const allowedOrigins = new Set([
   process.env.CLIENT_URL || "http://localhost:3000",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
-];
+  ...(process.env.ADDITIONAL_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+]);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+      if (!origin || allowedOrigins.has(origin)) {
         callback(null, true);
       } else {
         callback(new Error(`CORS blocked origin: ${origin}`));
