@@ -10,10 +10,15 @@ export function initAuth(db, client) {
   const clientUrl = process.env.CLIENT_URL || "http://localhost:3000";
   const serverUrl = process.env.BETTER_AUTH_URL || "http://localhost:5000";
   const isProd = process.env.NODE_ENV === "production";
+  const secret = String(process.env.BETTER_AUTH_SECRET || "").trim();
+
+  if (isProd && secret.length < 32) {
+    throw new Error("BETTER_AUTH_SECRET must be configured with at least 32 characters before production authentication can start.");
+  }
 
   authInstance = betterAuth({
     database: mongodbAdapter(db, { client }),
-    secret: process.env.BETTER_AUTH_SECRET || "dev-secret-change-in-production-32chars",
+    secret: secret || "caterpro-local-development-secret-only",
     baseURL: serverUrl,
     trustedOrigins: [clientUrl, serverUrl],
     emailAndPassword: {
