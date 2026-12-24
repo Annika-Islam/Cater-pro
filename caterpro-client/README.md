@@ -10,9 +10,9 @@ Next.js frontend for the CaterPro Catering Service Management Platform.
 
 ## Demo Mode
 
-The current deployment runs in keyless Demo Mode by default. Demo sign-in, catalogue, booking requests, manager event updates, admin dashboard data, wishlist, AI-style recommendations and simulated payment are handled by the browser-local demo adapter in `src/lib/demo-api.js`.
+The current deployment runs in keyless Demo Mode by default. Public categories, package search/filter/sort/pagination and package details are read from the Express demo catalogue endpoints. Demo sign-in, booking requests, manager event updates, admin dashboard data, wishlist, AI-style recommendations and simulated payment are handled by the browser-local demo adapter in `src/lib/demo-api.js`.
 
-All demo data is stored in the visitor's localStorage. It is not shared with other browsers or devices. No real payment is processed, no email is sent, Gemini is not called, and Google sign-in is disabled in Demo Mode.
+Account-specific demo data is stored in the visitor's localStorage. It is not shared with other browsers or devices. The public Express catalogue uses a static sample dataset. No real payment is processed, no email is sent, Gemini is not called, and Google sign-in is disabled in Demo Mode.
 
 All demo accounts use the password `Password@123`:
 
@@ -62,7 +62,7 @@ Open http://localhost:3000.
 - Root Directory: `caterpro-client`
 - `NEXT_PUBLIC_DEMO_MODE=true`
 
-The `NEXT_PUBLIC_API_URL` variable is kept for the optional real-service configuration; it is not used while Demo Mode is enabled.
+The `NEXT_PUBLIC_API_URL` variable points to the Express server and is used for public sample-catalogue reads in Demo Mode; account-specific requests remain browser-local until a real backend is configured.
 
 ## Important Limitation
 
