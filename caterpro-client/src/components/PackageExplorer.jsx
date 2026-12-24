@@ -101,12 +101,14 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search catering package by name..."
+              aria-label="Search catering packages by name"
               className="input-field pl-10"
             />
           </div>
 
           <select
             value={category}
+            aria-label="Filter by catering category"
             onChange={(e) => {
               setCategory(e.target.value);
               setPage(1);
@@ -130,6 +132,7 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
               setPage(1);
             }}
             placeholder="Min Price (BDT)"
+            aria-label="Minimum price in BDT"
             className="input-field"
           />
 
@@ -142,11 +145,13 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
               setPage(1);
             }}
             placeholder="Max Price (BDT)"
+            aria-label="Maximum price in BDT"
             className="input-field"
           />
 
           <select
             value={sort}
+            aria-label="Sort catering packages"
             onChange={(e) => {
               setSort(e.target.value);
               setPage(1);
@@ -162,7 +167,7 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
         {filterError && <p className="mt-3 text-sm font-medium text-red-600" role="alert">{filterError}</p>}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-espresso-100 pt-3 text-xs text-espresso-600">
-          <div className="flex items-center gap-2 font-medium">
+          <div className="flex items-center gap-2 font-medium" aria-live="polite">
             <SlidersHorizontal className="h-3.5 w-3.5 text-brand-600" />
             <span>
               Showing <strong className="text-espresso-900">{packages.length}</strong> of{" "}
@@ -170,6 +175,7 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
             </span>
           </div>
           <button
+            type="button"
             onClick={clearFilters}
             className="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700"
           >
@@ -211,6 +217,8 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-4">
           <button
+            type="button"
+            aria-label="Go to previous package results page"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="btn-secondary px-3 py-2"
@@ -218,10 +226,12 @@ export default function PackageExplorer({ initialCategory = "all", compact = fal
             <ChevronLeft className="h-4 w-4" />
             Prev
           </button>
-          <span className="px-3 text-sm font-semibold text-espresso-700">
+          <span className="px-3 text-sm font-semibold text-espresso-700" aria-live="polite">
             Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
+            type="button"
+            aria-label="Go to next package results page"
             disabled={page >= pagination.totalPages}
             onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
             className="btn-secondary px-3 py-2"
