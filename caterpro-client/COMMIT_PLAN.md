@@ -14,7 +14,7 @@ Last checked: 24 December 2026
 
 The current GitHub repository is a **single monorepo**. GitHub's commit history filtered by folder reports:
 
-- Client folder: 22 commits
+- Client folder: 25 commits
 - Server folder: 22 commits
 
 These are real GitHub commits that changed files under the respective folders. The assignment's minimums are 20 client-side commits and 12 server-side commits, so both folder-level counts are above the stated thresholds.
