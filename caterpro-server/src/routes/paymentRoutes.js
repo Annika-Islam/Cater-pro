@@ -127,7 +127,7 @@ router.post("/initiate", verifyJWT, requireRole("customer"), async (req, res) =>
 });
 
 // POST /api/payments/verify - Server-side verification of Stripe Checkout Session
-router.post("/verify", verifyJWT, async (req, res) => {
+router.post("/verify", verifyJWT, requireRole("customer"), async (req, res) => {
   try {
     const db = getDB();
     const { sessionId } = req.body;
@@ -157,6 +157,35 @@ router.post("/verify", verifyJWT, async (req, res) => {
     const tx = await db.collection("transactions").findOne({ gatewaySessionId: sessionId });
     if (!tx) {
       return res.status(404).json({ success: false, message: "Transaction record not found." });
+    }
+
+    // A Checkout Session may only be verified by the customer who owns its booking.
+    const sessionTransactionId = String(session.metadata?.transactionId || "");
+    const sessionCustomerId = String(session.metadata?.customerId || "");
+    if (
+      tx.customerId !== req.user.id ||
+      String(tx.bookingId) !== String(bookingOid) ||
+      sessionCustomerId !== req.user.id ||
+      sessionTransactionId !== tx.transactionId
+    ) {
+      return res.status(403).json({ success: false, message: "This payment session does not belong to the signed-in customer." });
+    }
+
+    const booking = await db.collection("bookings").findOne({
+      _id: bookingOid,
+      customerId: req.user.id,
+    });
+    if (!booking) {
+      return res.status(404).json({ success: false, message: "Booking not found for this payment session." });
+    }
+    if (booking.bookingStatus !== "completed") {
+      return res.status(400).json({ success: false, message: "Payment can only be verified for a completed event." });
+    }
+    if (Number(session.amount_total) !== Math.round(Number(tx.amount) * 100)) {
+      return res.status(400).json({ success: false, message: "The payment amount does not match the stored transaction." });
+    }
+    if (String(session.currency || "").toLowerCase() !== String(tx.currency || "").toLowerCase()) {
+      return res.status(400).json({ success: false, message: "The payment currency does not match the stored transaction." });
     }
 
     // Idempotent check
