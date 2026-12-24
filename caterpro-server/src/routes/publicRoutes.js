@@ -4,7 +4,12 @@ import { toObjectId, buildUserIdFilter, normalizeUser } from "../utils/helpers.j
 
 const router = express.Router();
 
-const escapeRegex = (value = "") => String(value).replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const router = express.Router();");
+function escapeRegex(value = "") {
+  const special = new Set([92, 46, 42, 43, 63, 94, 36, 123, 125, 40, 41, 124, 91, 93]);
+  return Array.from(String(value), (character) =>
+    special.has(character.charCodeAt(0)) ? String.fromCharCode(92) + character : character
+  ).join("");
+}
 
 // GET /api/categories - Public list of catering categories
 router.get("/categories", async (req, res) => {
@@ -76,7 +81,90 @@ router.get("/packages", async (req, res) => {
         filter.categoryId = catOid;
       } else {
         const matchedCat = await db.collection("categories").findOne({
-          $or: [{ slug: category }, { name: { $regex: `^${category}$`, $options: "i" } }],
+          $or: [{ slug: category }, { name: { $regex: `^${escapeRegex(category)}import express from "express";
+import { getDB } from "../config/db.js";
+import { toObjectId, buildUserIdFilter, normalizeUser } from "../utils/helpers.js";
+
+const router = express.Router();
+
+function escapeRegex(value = "") {
+  const special = new Set([92, 46, 42, 43, 63, 94, 36, 123, 125, 40, 41, 124, 91, 93]);
+  return Array.from(String(value), (character) =>
+    special.has(character.charCodeAt(0)) ? String.fromCharCode(92) + character : character
+  ).join("");
+}
+
+// GET /api/categories - Public list of catering categories
+router.get("/categories", async (req, res) => {
+  try {
+    const db = getDB();
+    const categories = await db.collection("categories").find({}).sort({ name: 1 }).toArray();
+    res.json({ success: true, data: categories });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Failed to load categories.", error: err.message });
+  }
+});
+
+// GET /api/packages/featured - Dynamic featured packages for Home Page
+router.get("/packages/featured", async (req, res) => {
+  try {
+    const db = getDB();
+    const limit = Math.min(Number(req.query.limit) || 6, 12);
+
+    const packages = await db
+      .collection("packages")
+      .aggregate([
+        { $match: { isDeleted: { $ne: true }, isVisible: { $ne: false }, isAvailable: { $ne: false } } },
+        { $sort: { isFeatured: -1, createdAt: -1 } },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "categories",
+            localField: "categoryId",
+            foreignField: "_id",
+            as: "category",
+          },
+        },
+        { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+      ])
+      .toArray();
+
+    res.json({ success: true, data: packages });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Failed to load featured packages.", error: err.message });
+  }
+});
+
+// GET /api/packages - Challenge 1: Backend Search, Category Filter, Price Range, Sort, Pagination
+router.get("/packages", async (req, res) => {
+  try {
+    const db = getDB();
+    const {
+      search = "",
+      category = "",
+      minPrice,
+      maxPrice,
+      sort = "newest",
+      page = 1,
+      limit = 9,
+    } = req.query;
+
+    const filter = {
+      isDeleted: { $ne: true },
+      isVisible: { $ne: false },
+    };
+
+    if (search.trim()) {
+      filter.name = { $regex: escapeRegex(search.trim()), $options: "i" };
+    }
+
+    if (category && category !== "all") {
+      const catOid = toObjectId(category);
+      if (catOid) {
+        filter.categoryId = catOid;
+      } else {
+        const matchedCat = await db.collection("categories").findOne({
+          $or: [{ slug: category }, { name: { , $options: "i" } }],
         });
         if (matchedCat) {
           filter.categoryId = matchedCat._id;
