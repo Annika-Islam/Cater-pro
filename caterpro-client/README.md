@@ -37,13 +37,13 @@ All demo accounts use the password `Password@123`:
 
 ## NPM Packages
 
-- `next`, `react`, `react-dom`
-- `tailwindcss`
+- `next@15.5.31`, `react@18`, `react-dom@18`
+- `tailwindcss`, `postcss@8.5.35`, `autoprefixer`
 - `framer-motion`
 - `recharts`
 - `lucide-react`
 - `sonner`
-- `jspdf`
+- `jspdf@4.2.1`
 - `better-auth` (dependency for optional real-service mode; bypassed in the current Demo Mode)
 
 ## Run Locally
@@ -67,3 +67,7 @@ The `NEXT_PUBLIC_API_URL` variable is kept for the optional real-service configu
 ## Important Limitation
 
 The live website is a demonstration build, not a multi-user production service. Browser-local data is independent per visitor. Payment, authentication, AI responses and notifications are simulated in this mode.
+
+## Security
+
+Dependencies have been updated to patched versions and the client dependency audit was clean at the time of the latest local check. Run `npm audit` after future dependency updates.
