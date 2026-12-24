@@ -1,0 +1,52 @@
+name: Sync npm lockfiles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "caterpro-client/package.json"
+      - "caterpro-server/package.json"
+      - ".github/workflows/sync-lockfiles.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-npm-lockfiles
+  cancel-in-progress: false
+
+jobs:
+  update-lockfiles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Generate client lockfile
+        working-directory: caterpro-client
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Generate server lockfile
+        working-directory: caterpro-server
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit lockfiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add caterpro-client/package-lock.json caterpro-server/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfiles are already up to date."
+            exit 0
+          fi
+          git commit -m "chore(deps): add reproducible client and server lockfiles"
+          git push origin HEAD:main
