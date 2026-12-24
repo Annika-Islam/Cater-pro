@@ -1,0 +1,78 @@
+name: CaterPro CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "caterpro-client/**"
+      - "caterpro-server/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "caterpro-client/**"
+      - "caterpro-server/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caterpro-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    name: Client tests and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: caterpro-client
+    env:
+      NEXT_PUBLIC_DEMO_MODE: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: caterpro-client/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run client tests
+        run: npm test
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+      - name: Build production app
+        run: npm run build
+
+  server:
+    name: Server tests, syntax checks and security audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: caterpro-server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: caterpro-server/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run server tests
+        run: npm test
+      - name: Audit dependencies
+        run: npm audit
+      - name: Check server JavaScript syntax
+        run: |
+          node --check src/index.js
+          for file in src/config/*.js src/middleware/*.js src/routes/*.js src/utils/*.js; do
+            node --check "$file"
+          done
