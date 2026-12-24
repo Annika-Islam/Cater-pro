@@ -96,6 +96,9 @@ export default function Navbar() {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen((o) => !o)}
+                aria-expanded={dropdownOpen}
+                aria-haspopup="true"
+                aria-controls="desktop-account-menu"
                 className="flex items-center gap-2.5 rounded-full border border-espresso-200 bg-white py-1 pl-1.5 pr-3 shadow-sm transition hover:border-brand-300"
               >
                 <img
@@ -108,7 +111,7 @@ export default function Navbar() {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-espresso-200 bg-white p-2 shadow-lg">
+                <div id="desktop-account-menu" className="absolute right-0 mt-2 w-56 rounded-2xl border border-espresso-200 bg-white p-2 shadow-lg">
                   <div className="border-b border-espresso-100 px-3 py-2">
                     <p className="truncate text-sm font-bold text-espresso-900">{user.name}</p>
                     <p className="truncate text-xs text-espresso-500">{user.email}</p>
@@ -158,7 +161,9 @@ export default function Navbar() {
         <button
           onClick={() => setMobileOpen((o) => !o)}
           className="rounded-xl border border-espresso-200 p-2 text-espresso-700 md:hidden"
-          aria-label="Toggle Menu"
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -166,7 +171,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-espresso-200 bg-white px-4 py-4 md:hidden">
+        <div id="mobile-navigation" className="border-t border-espresso-200 bg-white px-4 py-4 md:hidden" aria-label="Mobile navigation">
           <div className="flex flex-col space-y-1">
             {NAV_LINKS.map((item) => (
               <Link
