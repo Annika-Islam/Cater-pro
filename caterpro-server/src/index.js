@@ -4,6 +4,7 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { connectDB } from "./config/db.js";
 import { initAuth } from "./config/auth.js";
+import { demoCategories, demoPackages, demoReviews, queryDemoPackages } from "./demo-data.js";
 
 import publicRoutes from "./routes/publicRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
@@ -63,14 +64,51 @@ app.get("/api/health", (req, res) => {
 });
 
 if (DEMO_MODE) {
-  app.use((req, res) => {
-    res.status(501).json({
+  // Public catalogue endpoints remain fully queryable without external credentials.
+  // Account-specific writes, authentication and payments are provided by the browser demo adapter.
+  app.get("/api/categories", (req, res) => {
+    res.json({ success: true, data: demoCategories });
+  });
+
+  app.get("/api/packages/featured", (req, res) => {
+    const requested = Number.parseInt(req.query.limit, 10) || 6;
+    const limit = Math.min(12, Math.max(1, requested));
+    const data = demoPackages.filter((pkg) => pkg.isFeatured && pkg.isVisible && pkg.isAvailable).slice(0, limit);
+    res.json({ success: true, data });
+  });
+
+  app.get("/api/packages", (req, res) => {
+    try {
+      res.json({ success: true, ...queryDemoPackages(req.query) });
+    } catch (err) {
+      res.status(err.status || 400).json({ success: false, message: err.message || "Invalid catalogue query." });
+    }
+  });
+
+  app.get("/api/packages/:id", (req, res) => {
+    const pkg = demoPackages.find((item) => item._id === req.params.id && !item.isDeleted);
+    if (!pkg) {
+      return res.status(404).json({ success: false, message: "Catering package not found." });
+    }
+    return res.json({ success: true, data: pkg });
+  });
+
+  app.get("/api/reviews/public", (req, res) => {
+    res.json({ success: true, data: demoReviews });
+  });
+
+  app.use("/api", (req, res) => {
+    res.status(503).json({
       success: false,
       demo: true,
-      message: "CaterPro demo mode is active. The website handles demo accounts, catalogue, bookings and simulated payments in this browser. No external API keys or database are used.",
+      message: "This account-specific API requires the optional MongoDB-backed production configuration. The public catalogue endpoints are available in Demo Mode.",
     });
   });
-} else {
+
+  app.use((req, res) => {
+    res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
+  });
+}} else {
   // Real service mode is opt-in. The default deployment is keyless demo mode.
   let initPromise = null;
   async function ensureReady() {
